@@ -10,6 +10,31 @@ test access — see `arch/README.md` in upstream). This project verifies and
 fixes the QNX build on the current stable release, and documents everything
 needed to reproduce it.
 
+## Demo
+
+![Live QNX system monitor over OPC UA](demo.gif)
+
+A custom OPC UA server running on QNX 8.0 in QEMU publishes live system
+values as OPC UA nodes; the monitor client renders them as a live
+dashboard, refreshed every second (uptime and the refresh counter
+advancing in real time). Full recording:
+[YouTube](https://www.youtube.com/watch?v=_HNh9hN2oOw) (the Devpost
+page links the current cut).
+
+```
+  upstream open62541 v1.5.10
+        |  scripts/fetch-upstream.sh
+        v
+  patches/ applied (4 patch files, 5 fixes) + cmake/ toolchain (qcc)
+        |  scripts/build-qnx.sh  (QNX SDP 8.0, x86_64)
+        v
+  QEMU guest (QNX 8.0)  -- scripts/run-qemu.sh
+        |-- qnx_system_server   publishes live QNX values as
+        |                       OPC UA nodes, refreshed at 1 Hz
+        |-- qnx_system_monitor  live dashboard client (this demo)
+        '-- qnx_system_client   two-shot read client
+```
+
 ## Category
 Open-Source Contribution & Ports (QNX Global Hackathon)
 
@@ -21,7 +46,8 @@ Open-Source Contribution & Ports (QNX Global Hackathon)
 - `cmake/` — CMake toolchain file for qcc (`qnx-x86_64-toolchain.cmake`)
 - `patches/` — QNX-specific patches against the pinned upstream release
 - `examples/` — the QEMU demos: the upstream tutorial server + client
-  running on QNX, plus a custom QNX system-values server/client
+  running on QNX, plus a custom QNX system-values server, a two-shot
+  read client, and a live monitor dashboard client
 - `docs/` — build/run instructions and porting notes
 
 ## Upstream
@@ -39,7 +65,12 @@ Open-Source Contribution & Ports (QNX Global Hackathon)
   SecureChannel + session + Read round-trip (`examples/README.md`).
 - A custom demo (`examples/qnx_system_server.c` /
   `examples/qnx_system_client.c`) publishes live QNX system values as
-  OPC UA nodes and is verified end to end in the guest. Bringing it up
+  OPC UA nodes and is verified end to end in the guest.
+- A live monitor client (`examples/qnx_system_monitor.c`) renders the
+  same nodes as a 1 Hz ANSI dashboard (uptime formatted HH:MM:SS,
+  online CPUs, free-disk gauge). Verified live in the guest: refresh
+  counter #1–#5 with the monotonic clock advancing exactly 1.0 s per
+  refresh (9513.2 s → 9517.2 s). Bringing the demo up
   surfaced an open finding: the one-shot
   `UA_Server_addDataSourceVariableNode()` API aborts during node
   registration on QNX (documented in `docs/QNX-NOTES.md`).

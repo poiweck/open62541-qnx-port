@@ -60,6 +60,48 @@ The debugging story behind this demo — including a genuine registration
 abort in the one-shot data-source API on QNX — is in
 `docs/QNX-NOTES.md`.
 
+### Live monitor client
+
+`qnx_system_monitor.c` connects to the same server and renders the
+nodes as a live dashboard, redrawn in place (ANSI) once per second:
+uptime (the monotonic clock, formatted HH:MM:SS), online CPUs, and
+free disk space with a bar gauge whose full scale is the guest's
+64 MiB `/data` partition. Build it like the other two demo programs:
+
+```
+qcc -Vgcc_ntox86_64 -O2 \
+  -Iupstream/include -Iupstream/plugins/include -Ibuild-qnx/src_generated \
+  examples/qnx_system_monitor.c -o build-qnx/bin/examples/qnx_system_monitor \
+  build-qnx/bin/libopen62541.a -lsocket -lm
+```
+
+Transfer it into the guest the same way (guest name `qsm`), keep the
+server (`qss`) running, then start it. With no argument it runs until
+Ctrl-C; a positive argument bounds the number of refreshes (used for
+the demo recording):
+
+```
+./qsm        # live dashboard until Ctrl-C
+./qsm 7      # seven refreshes, then exit
+```
+
+Verified live in the guest — five consecutive frames, refresh counter
+and monotonic clock advancing exactly 1.0 s per refresh
+(9513.2 s → 9517.2 s). One frame:
+
+```
+================================================================
+  QNX SYSTEM MONITOR   live OPC UA telemetry   refresh #5
+================================================================
+  Hostname          : noname
+  OS release        : QNX 8.0.0 (x86pc)
+  Uptime            : 02:38:37  (monotonic 9517.2 s)
+  Online CPUs       : 1
+  Free disk (/data) :   24.8 MiB  [###########-------------------]
+================================================================
+  Server: opc.tcp://localhost:4840 - updates every 1 s - Ctrl-C to exit
+```
+
 ## Upstream tutorial pair
 
 The upstream tutorial examples, cross-built for QNX 8.0 and run inside the
