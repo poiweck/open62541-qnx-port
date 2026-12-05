@@ -1,0 +1,13 @@
+diff --git a/arch/posix/eventloop_posix.h b/arch/posix/eventloop_posix.h
+index 2a2c6ea..0e3b5d5 100644
+--- a/arch/posix/eventloop_posix.h
++++ b/arch/posix/eventloop_posix.h
+@@ -20,6 +20,8 @@
+ 
+ #if !defined(__QNX__)
+ # include "../deps/open62541_queue.h"
++#else
++# include <sys/queue.h>
+ #endif
+ 
+ #if defined(UA_ARCHITECTURE_POSIX) && !defined(UA_ARCHITECTURE_LWIP) || defined(UA_ARCHITECTURE_WIN32)

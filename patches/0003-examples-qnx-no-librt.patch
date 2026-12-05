@@ -1,0 +1,21 @@
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index b821261..19098c0 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -184,10 +184,14 @@ if(UA_ENABLE_PUBSUB)
+     if(UA_ARCHITECTURE_POSIX AND NOT APPLE)
+         add_example(server_pubsub_publish_rt_state_machine
+                     pubsub_realtime/server_pubsub_publish_rt_state_machine.c)
+-        target_link_libraries(server_pubsub_publish_rt_state_machine "rt")
++        if(NOT ${CMAKE_SYSTEM_NAME} MATCHES "QNX")
++            target_link_libraries(server_pubsub_publish_rt_state_machine "rt")
++        endif()
+         add_example(server_pubsub_subscribe_rt_state_machine
+                     pubsub_realtime/server_pubsub_subscribe_rt_state_machine.c)
+-        target_link_libraries(server_pubsub_subscribe_rt_state_machine "rt")
++        if(NOT ${CMAKE_SYSTEM_NAME} MATCHES "QNX")
++            target_link_libraries(server_pubsub_subscribe_rt_state_machine "rt")
++        endif()
+     endif()
+ 
+     if(UA_ENABLE_ENCRYPTION_MBEDTLS)

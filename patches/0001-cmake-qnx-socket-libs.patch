@@ -1,0 +1,26 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d635a02..3fe0010 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -515,14 +515,19 @@ set(pkgcfg_requiresprivate "")
+ if("${UA_ARCHITECTURE}" STREQUAL "posix")
+     list(APPEND open62541_LIBRARIES "m")
+     list(APPEND pkgcfg_libsprivate "-lm")
+-    if(UA_MULTITHREADING GREATER_EQUAL 100 OR UA_BUILD_UNIT_TESTS AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED)
++    if(UA_MULTITHREADING GREATER_EQUAL 100 OR UA_BUILD_UNIT_TESTS AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "QNX"))
+         list(APPEND open62541_PUBLIC_LIBRARIES "pthread")
+         list(APPEND pkgcfg_libsprivate "-lpthread")
+     endif()
+-    if(NOT APPLE AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD") AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED)
++    if(NOT APPLE AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD") AND (NOT ${CMAKE_SYSTEM_NAME} MATCHES "QNX") AND NOT ANDROID_NDK_TOOLCHAIN_INCLUDED)
+         list(APPEND open62541_LIBRARIES "rt")
+         list(APPEND pkgcfg_libsprivate "-lrt")
+     endif()
++    if(${CMAKE_SYSTEM_NAME} MATCHES "QNX")
++        # gai_strerror and the socket API live in libsocket on QNX
++        list(APPEND open62541_LIBRARIES "socket")
++        list(APPEND pkgcfg_libsprivate "-lsocket")
++    endif()
+ elseif("${UA_ARCHITECTURE}" STREQUAL "win32")
+     list(APPEND open62541_LIBRARIES "ws2_32")
+     list(APPEND open62541_LIBRARIES "iphlpapi")
