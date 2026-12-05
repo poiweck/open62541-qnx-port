@@ -12,7 +12,7 @@ needed to reproduce it.
 
 ## Demo
 
-[![Demo video: live QNX system monitor over OPC UA](https://img.youtube.com/vi/_HNh9hN2oOw/hqdefault.jpg)](https://www.youtube.com/watch?v=_HNh9hN2oOw)
+[![Demo video: live QNX system monitor over OPC UA](https://img.youtube.com/vi/L1PZzgyLros/hqdefault.jpg)](https://www.youtube.com/watch?v=L1PZzgyLros)
 
 A custom OPC UA server running on QNX 8.0 in QEMU publishes live system
 values as OPC UA nodes; the monitor client renders them as a live
