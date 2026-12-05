@@ -1,4 +1,34 @@
-# Demo (verified 2026-12-05)
+# Demos (verified 2026-12-05)
+
+## Custom demo: live QNX system values over OPC UA
+
+`qnx_system_server.c` / `qnx_system_client.c` (in this directory) publish
+live QNX system values as OPC UA nodes, refreshed every second. Verified
+output inside the QEMU guest:
+
+```
+Connected to QNX system server.
+--- first read ---
+Hostname            : noname
+OSRelease           : QNX 8.0.0 (x86pc)
+MonotonicSeconds    : 5679.229
+OnlineCPUs          : 1
+FreeDiskBytes       : 26034176
+--- second read (2s later) ---
+Hostname            : noname
+OSRelease           : QNX 8.0.0 (x86pc)
+MonotonicSeconds    : 5681.229
+OnlineCPUs          : 1
+FreeDiskBytes       : 31100928
+```
+
+Build them like the other examples (they link against the ported
+library), or compile directly with the toolchain file's qcc against
+`libopen62541.a` (`-lsocket -lm`). The debugging story behind this demo
+— including a genuine registration abort in the one-shot data-source
+API on QNX — is in `docs/QNX-NOTES.md`.
+
+## Upstream tutorial pair
 
 The upstream tutorial examples, cross-built for QNX 8.0 and run inside the
 QNX QEMU guest:
