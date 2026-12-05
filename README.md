@@ -12,14 +12,13 @@ needed to reproduce it.
 
 ## Demo
 
-![Live QNX system monitor over OPC UA](demo.gif)
+[![Demo video: live QNX system monitor over OPC UA](https://img.youtube.com/vi/_HNh9hN2oOw/hqdefault.jpg)](https://www.youtube.com/watch?v=_HNh9hN2oOw)
 
 A custom OPC UA server running on QNX 8.0 in QEMU publishes live system
 values as OPC UA nodes; the monitor client renders them as a live
 dashboard, refreshed every second (uptime and the refresh counter
-advancing in real time). Full recording:
-[YouTube](https://www.youtube.com/watch?v=_HNh9hN2oOw) (the Devpost
-page links the current cut).
+advancing in real time). Click the thumbnail for the full recording
+(the Devpost page links the current cut).
 
 ```
   upstream open62541 v1.5.10
