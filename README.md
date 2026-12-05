@@ -18,8 +18,10 @@ Open-Source Contribution & Ports (QNX Global Hackathon)
 - `scripts/apply-patches.sh` — applies the QNX patches to the upstream tree
 - `scripts/build-qnx.sh` — cross-builds for QNX 8.0 (x86_64) with the SDP toolchain
 - `scripts/run-qemu.sh` — boots the QNX QEMU image with networking + OPC UA port forward
+- `cmake/` — CMake toolchain file for qcc (`qnx-x86_64-toolchain.cmake`)
 - `patches/` — QNX-specific patches against the pinned upstream release
-- `examples/` — the QEMU demo (upstream tutorial server + client running on QNX)
+- `examples/` — the QEMU demos: the upstream tutorial server + client
+  running on QNX, plus a custom QNX system-values server/client
 - `docs/` — build/run instructions and porting notes
 
 ## Upstream
@@ -30,8 +32,14 @@ Open-Source Contribution & Ports (QNX Global Hackathon)
 ## Status (2026-12-05)
 - Native (Linux) baseline build of v1.5.10 verified.
 - QNX SDP 8.0 installed and licensed; full cross-build for QNX 8.0 x86_64
-  (library + all examples) succeeds at 100% with five small patches
-  (`patches/`).
+  (library + all examples) succeeds at 100% with four patch files
+  (five logical fixes) in `patches/`.
 - Runtime verified in a QNX 8.0 QEMU guest: the tutorial OPC UA server
   listens on port 4840 and the tutorial client completes a full
   SecureChannel + session + Read round-trip (`examples/README.md`).
+- A custom demo (`examples/qnx_system_server.c` /
+  `examples/qnx_system_client.c`) publishes live QNX system values as
+  OPC UA nodes and is verified end to end in the guest. Bringing it up
+  surfaced an open finding: the one-shot
+  `UA_Server_addDataSourceVariableNode()` API aborts during node
+  registration on QNX (documented in `docs/QNX-NOTES.md`).

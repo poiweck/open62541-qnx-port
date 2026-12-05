@@ -22,11 +22,43 @@ OnlineCPUs          : 1
 FreeDiskBytes       : 31100928
 ```
 
-Build them like the other examples (they link against the ported
-library), or compile directly with the toolchain file's qcc against
-`libopen62541.a` (`-lsocket -lm`). The debugging story behind this demo
-— including a genuine registration abort in the one-shot data-source
-API on QNX — is in `docs/QNX-NOTES.md`.
+Note: `FreeDiskBytes` is read live from the guest's writable `/data`
+partition on every refresh, so it reflects the state of `/data` at the
+moment of the read and varies from run to run (in the captured run it
+grew between the two reads as other guest activity freed space).
+
+### Building and running the custom demo
+
+The two files are not part of the upstream CMake build. After steps 1–3
+of `docs/BUILDING.md` (SDP environment sourced, library built), compile
+them directly against the ported library, from the repository root:
+
+```
+qcc -Vgcc_ntox86_64 -O2 \
+  -Iupstream/include -Iupstream/plugins/include -Ibuild-qnx/src_generated \
+  examples/qnx_system_server.c -o build-qnx/bin/examples/qnx_system_server \
+  build-qnx/bin/libopen62541.a -lsocket -lm
+qcc -Vgcc_ntox86_64 -O2 \
+  -Iupstream/include -Iupstream/plugins/include -Ibuild-qnx/src_generated \
+  examples/qnx_system_client.c -o build-qnx/bin/examples/qnx_system_client \
+  build-qnx/bin/libopen62541.a -lsocket -lm
+```
+
+(The include paths and link flags are the ones the CMake build itself
+uses for the upstream examples.) Transfer both binaries into the guest
+as described in `docs/BUILDING.md` step 4 — HTTP server on the host,
+256 KB chunks, concatenated in the guest. Inside the guest the binaries
+were run under the short names `qss` (server) and `qsc` (client) from
+`/data/home/root`:
+
+```
+nohup ./qss > qss.log 2>&1 &
+./qsc
+```
+
+The debugging story behind this demo — including a genuine registration
+abort in the one-shot data-source API on QNX — is in
+`docs/QNX-NOTES.md`.
 
 ## Upstream tutorial pair
 

@@ -9,26 +9,49 @@ Existing QNX accommodations found in `arch/posix`:
   `UA_HAVE_EPOLL`; the QNX path uses the non-signalfd interrupt handling.
 - Self-pipe: `pipe2(O_NONBLOCK)` is replaced by `pipe()` + `fcntl(O_NONBLOCK)`
   under `__QNX__` (`eventloop_posix.{h,c}`).
-- `open62541_queue.h` is skipped under `__QNX__` — QNX ships its own
-  `<sys/queue.h>`; watch for TAILQ macro collisions in Phase 2.
+- In `arch/posix/eventloop_posix.h`, the bundled `open62541_queue.h` is
+  already guarded out under `__QNX__` — but upstream never includes the
+  system `<sys/queue.h>` in its place, so the TAILQ macros the EventLoop
+  uses are undefined on QNX. Patch `0002` adds the missing include
+  (see "What the qcc build actually found" below).
 
-Expected Phase 2 friction points (to confirm with the qcc build):
+Expected Phase 2 friction points (identified in the source audit; the
+outcome of each is recorded below it, from the qcc build and the QEMU
+runtime verification):
 1. CMake toolchain file for qcc (SDP 8.0 ships qnxsdp-env.sh; a toolchain
    file must set CMAKE_SYSTEM_NAME=QNX and the qcc/q++ compilers).
+   **Outcome: verified** — `cmake/qnx-x86_64-toolchain.cmake` in this
+   repository; the full build (library + all examples) completes under
+   qcc 12.2.0.
 2. `getifaddrs` use in `eventloop_posix_udp.c` (multicast discovery) — verify
    availability/semantics in QNX 8.0 libc.
+   **Outcome: verified at build level** — the file compiles unmodified;
+   QNX 8.0 libc provides `getifaddrs` and no patch was needed. UDP
+   multicast discovery semantics were not separately exercised at
+   runtime (the verified guest traffic was TCP).
 3. Plugin filesystem access + clock sources under `plugins/` — POSIX, expected OK.
+   **Outcome: verified** — the plugin sources build unmodified, and the
+   guest run read a correct `ServerStatus.CurrentTime` from the server.
 4. Test suite (`tests/`) uses Check framework; decide subset to run under QEMU.
+   **Outcome: deferred** — the Check-based unit test suite was not run
+   under QEMU; runtime verification used the tutorial pair and the
+   custom demo instead.
 5. Threading: QNX pthread is POSIX-compliant; `UA_ENABLE_SUBSCRIPTIONS` etc.
-   expected to work, but timing/timer behaviour on QEMU needs a smoke test.
+   expected to work, but timing/timer behavior on QEMU needs a smoke test.
+   **Outcome: verified in part** — QNX pthreads run the server,
+   including its 1 s repeated-callback timer (exercised continuously by
+   the custom demo), without issues. A dedicated client-side
+   subscription smoke test remains deferred.
 
 ## What the qcc build actually found (2026-12-05)
 
 The full build (library + all examples, qcc 12.2.0, QNX 8.0 x86_64) needed
-exactly five small fixes — see `patches/`:
+exactly four patch files (five logical fixes) — see `patches/`:
 
-- The predicted TAILQ collision (note above) was real: the bundled queue
-  header had to be skipped in favour of the system `<sys/queue.h>`.
+- The queue-header gap predicted above was real: `eventloop_posix.h`
+  skipped the bundled `open62541_queue.h` under `__QNX__` without
+  including the system `<sys/queue.h>` in its place, leaving the TAILQ
+  macros undefined; patch `0002` adds that include.
 - `-lpthread` / `-lrt` do not exist as separate libraries on QNX (both are
   in libc); the main CMakeLists and the examples' own link flags both added
   them unconditionally for POSIX.
